@@ -249,6 +249,79 @@ void chop_next_word(void)
 }
 #endif /* !NANO_TINY */
 
+/* Encode up to 3 bytes into 4 base64 chars and print as OSC52 payload */
+static inline void osc52_emit(const unsigned char *buf, int len) {
+	static const char b64[] =
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+	unsigned int triple = 0;
+
+	if (len > 0) triple |= buf[0] << 16;
+	if (len > 1) triple |= buf[1] << 8;
+	if (len > 2) triple |= buf[2];
+
+	putchar(b64[(triple >> 18) & 0x3F]);
+	putchar(b64[(triple >> 12) & 0x3F]);
+
+	if (len > 1)
+		putchar(b64[(triple >> 6) & 0x3F]);
+	else
+		putchar('=');
+
+	if (len > 2)
+		putchar(b64[triple & 0x3F]);
+	else
+		putchar('=');
+}
+
+/* Collect cutbuffer contents, base64-encode on the fly, and send via OSC52 */
+void osc52(void) {
+
+	size_t max_bytes = MAX_OSC52_BUF;
+	size_t written = 0;
+
+	linestruct *current = cutbuffer;
+
+	printf("\033]52;c;");
+
+	unsigned char accum[3];
+	int accum_len = 0;
+
+	while (current != NULL) {
+		const char *p = current->data;
+		while (*p) {
+			if (written >= max_bytes) goto done;
+			accum[accum_len++] = (unsigned char)*p++;
+			written++;
+
+			if (accum_len == 3) {
+				osc52_emit(accum, 3);
+				accum_len = 0;
+			}
+		}
+
+		if (current->next) {
+			if (written >= max_bytes) goto done;
+			accum[accum_len++] = '\n';
+			written++;
+
+			if (accum_len == 3) {
+				osc52_emit(accum, 3);
+				accum_len = 0;
+			}
+		}
+
+		current = current->next;
+	}
+
+	if (accum_len > 0)
+		osc52_emit(accum, accum_len);
+
+done:
+	putchar('\a');
+	fflush(stdout);
+}
+
 /* Excise the text between the given two points and add it to the cutbuffer. */
 void extract_segment(linestruct *top, size_t top_x, linestruct *bot, size_t bot_x)
 {
@@ -365,6 +438,7 @@ void extract_segment(linestruct *top, size_t top_x, linestruct *bot, size_t bot_
 	/* If the text doesn't end with a newline, and it should, add one. */
 	if (!ISSET(NO_NEWLINES) && openfile->filebot->data[0] != '\0')
 		new_magicline();
+	osc52();
 }
 
 /* Meld the buffer that starts at topline into the current file buffer

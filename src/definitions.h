@@ -240,6 +240,9 @@
 /* A special keycode for plugging into the input stream after a suspension. */
 #define KEY_FRESH  0x4FE
 
+/* Defines the buffer max size exported to the system clipboard by OSC52 */
+#define MAX_OSC52_BUF 655536
+
 #ifndef NANO_TINY
 /* Some extra flags for the undo function. */
 #define WAS_BACKSPACE_AT_EOF  (1<<1)
