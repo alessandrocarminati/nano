@@ -572,6 +572,7 @@ void shortcut_init(void)
 #ifdef ENABLE_HELP
 	/* TRANSLATORS: The next long series of strings are shortcut descriptions;
 	 * they are best kept shorter than 56 characters, but may be longer. */
+	const char *osc52_gist = N_("Toggles OSC52");
 	const char *cancel_gist = N_("Cancel the current function");
 	const char *help_gist = N_("Display this help text");
 	const char *exit_gist = N_("Close the current buffer / Exit from nano");
@@ -1217,6 +1218,7 @@ void shortcut_init(void)
 	add_to_funcs(do_page_down, MLINTER,
 			N_("Next Linter message"), WHENHELP(nextlint_gist), TOGETHER);
 #endif
+	add_to_funcs(do_toggle_osc52, MMAIN,  N_("OSC52"), WHENHELP(osc52_gist), BLANKAFTER);
 
 #ifdef __linux__
 #define SLASH_OR_DASH  (on_a_vt) ? "^-" : "^/"
