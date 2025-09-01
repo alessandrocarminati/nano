@@ -106,6 +106,9 @@ char *present_path = NULL;
 unsigned flags[4] = {0, 0, 0, 0};
 		/* Our flags array, containing the states of all global options. */
 
+bool osc52_glob = FALSE;
+		/* osc52 state */
+
 int controlleft, controlright, controlup, controldown;
 int controlhome, controlend;
 #ifndef NANO_TINY
@@ -569,6 +572,7 @@ void shortcut_init(void)
 #ifdef ENABLE_HELP
 	/* TRANSLATORS: The next long series of strings are shortcut descriptions;
 	 * they are best kept shorter than 56 characters, but may be longer. */
+	const char *osc52_gist = N_("Send clipboard using OSC52");
 	const char *cancel_gist = N_("Cancel the current function");
 	const char *help_gist = N_("Display this help text");
 	const char *exit_gist = N_("Close the current buffer / Exit from nano");
@@ -1214,6 +1218,7 @@ void shortcut_init(void)
 	add_to_funcs(do_page_down, MLINTER,
 			N_("Next Linter message"), WHENHELP(nextlint_gist), TOGETHER);
 #endif
+	add_to_funcs(do_osc52_cut, MMAIN,  N_("OSC52"), WHENHELP(osc52_gist), BLANKAFTER);
 
 #ifdef __linux__
 #define SLASH_OR_DASH  (on_a_vt) ? "^-" : "^/"
@@ -1596,6 +1601,7 @@ void shortcut_init(void)
 #else
 	add_to_sclist(MMOST|MBROWSER|MHELP|MYESNO, "", KEY_FRESH, full_refresh, 0);
 #endif
+	add_to_sclist(MMAIN, "Sh-M-K", 0, do_osc52_cut, 0);
 }
 
 #ifndef NANO_TINY

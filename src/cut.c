@@ -249,6 +249,12 @@ void chop_next_word(void)
 }
 #endif /* !NANO_TINY */
 
+void do_osc52_cut(void) {
+	osc52_glob = TRUE;
+	statusline(INFO, _("Clipboard sent using OSC52"));
+	cut_text();
+	osc52_glob = false;
+}
 /* Encode up to 3 bytes into 4 base64 chars and print as OSC52 payload */
 static inline void osc52_emit(const unsigned char *buf, int len) {
 	static const char b64[] =
@@ -438,7 +444,8 @@ void extract_segment(linestruct *top, size_t top_x, linestruct *bot, size_t bot_
 	/* If the text doesn't end with a newline, and it should, add one. */
 	if (!ISSET(NO_NEWLINES) && openfile->filebot->data[0] != '\0')
 		new_magicline();
-	osc52();
+	if (osc52_glob)
+		 osc52();
 }
 
 /* Meld the buffer that starts at topline into the current file buffer
