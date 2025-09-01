@@ -27,6 +27,7 @@ extern volatile sig_atomic_t the_window_resized;
 extern volatile sig_atomic_t resized_for_browser;
 #endif
 
+extern bool osc52_glob;
 extern bool on_a_vt;
 extern bool using_utf8;
 extern bool shifted_metas;
@@ -254,6 +255,7 @@ void precalc_multicolorinfo(void);
 #endif
 
 /* Most functions in cut.c. */
+void do_toggle_osc52(void);
 void expunge(undo_type action);
 void do_delete(void);
 void do_backspace(void);

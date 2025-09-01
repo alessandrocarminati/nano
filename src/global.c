@@ -106,6 +106,9 @@ char *present_path = NULL;
 unsigned flags[4] = {0, 0, 0, 0};
 		/* Our flags array, containing the states of all global options. */
 
+bool osc52_glob = FALSE;
+		/* osc52 state */
+
 int controlleft, controlright, controlup, controldown;
 int controlhome, controlend;
 #ifndef NANO_TINY
@@ -1596,6 +1599,7 @@ void shortcut_init(void)
 #else
 	add_to_sclist(MMOST|MBROWSER|MHELP|MYESNO, "", KEY_FRESH, full_refresh, 0);
 #endif
+	add_to_sclist(MMAIN, "M-!", 0, do_toggle_osc52, 0);
 }
 
 #ifndef NANO_TINY
